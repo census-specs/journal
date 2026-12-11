@@ -390,6 +390,15 @@ mark.hit{background:#FFE066;color:#14202b;border-radius:3px;padding:0 1px}
 .paper a{color:var(--accent);font-weight:700}
 .screen[data-moment=matin] .paper a{color:color-mix(in srgb,var(--accent) 60%,#000)}
 .ktres{min-height:1.4em}
+.postit{position:relative;margin:20px 8px 14px;padding:14px 16px 14px;background:linear-gradient(180deg,#FFF3A6,#FFE46F);color:#3a2f0b;border-radius:2px 2px 2px 20px;transform:rotate(-1.2deg);box-shadow:0 10px 18px rgba(0,0,0,.2),0 2px 3px rgba(0,0,0,.14)}
+.postit::before{content:"";position:absolute;top:-11px;left:50%;width:88px;height:24px;margin-left:-44px;transform:rotate(2.5deg);background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -8px 0 0}
+.vk{font:700 11.5px var(--ui);letter-spacing:.09em;text-transform:uppercase;opacity:.7}
+.vcp{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#3a2f0b;display:grid;place-items:center;opacity:.75}
+.vt{margin:0;font-family:var(--hw);font-size:calc(var(--hws) * 1.02);line-height:1.3;overflow-wrap:anywhere}
+.screen[data-font=apple] .vt{line-height:1.75}
+.vr{margin:8px 0 0;font:700 12px var(--ui);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.lt.vv{margin-top:0}
 /* réglages */
 .gearbtn{position:absolute;top:14px;right:max(16px,env(safe-area-inset-right,0px));z-index:3}
 .fcards{display:grid;gap:10px;margin-top:8px}
@@ -444,6 +453,7 @@ var ICONS={
  chevr:'<path d="M9 5l7 7-7 7"/>',
  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  send:'<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-8-8-4z"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
  eye:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>'
 };
 function icon(k,s){s=s||26;return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[k]+'</svg>'}
@@ -560,13 +570,14 @@ function viewHome(){
   app.innerHTML='<div class="screen" id="screen" data-moment="'+moment+'" data-font="'+fontAttr()+'">'
    +'<header class="hero big"><div class="scene" id="scene"></div><button type="button" class="back gearbtn" id="gear" aria-label="Réglages">'+icon('sliders',22)+'</button><div class="homeHead"><div class="logo">'+logoSVG(28,'hl')+'Journal</div><div class="date">'+esc(fmtDate(now,true))+'</div><h1>'+hello+'</h1><p>'+ask+'</p></div></header>'
    +'<main class="paper">'
-   +'<div class="streak"><span class="fl">'+icon('colere',22)+'</span><span>'+(st?'<b>'+st+(st>1?' jours':' jour')+'</b> de suite':'Écris ta première page pour lancer la série.')+'</span></div>'
+   +verseHTML()+'<div class="streak"><span class="fl">'+icon('colere',22)+'</span><span>'+(st?'<b>'+st+(st>1?' jours':' jour')+'</b> de suite':'Écris ta première page pour lancer la série.')+'</span></div>'
    +'<div class="div">'+doodle(null)+'</div><p class="kicker">Aujourd’hui</p><div class="cards">'+cards+'</div>'
    +'<div class="div">'+doodle(null)+'</div><p class="kicker">Dernières pages</p><div class="rec">'+rec+'</div></main>'+navHTML('home')+'</div>';
   var s=$('#screen');setVars(s,NEUTRAL);$('#scene').innerHTML=scene(moment,null);
   $$('[data-open]').forEach(function(b){b.onclick=function(){from='home';openPage(b.dataset.open)}});
   $$('[data-read]').forEach(function(b){b.onclick=function(){from='home';openRead(b.dataset.read)}});
   bindNav();
+  var vc=$('#vcp');if(vc)vc.onclick=function(){var v=verseOfDay(nowMoment()),tx='« '+v.t+' » — '+v.r+' (LSG)';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(function(){toast('Verset copié.')},function(){toast('Copie impossible ici.')});else toast('Copie impossible ici.')};
   var gb=$('#gear');if(gb)gb.onclick=function(){setBack=null;viewSettings()};
   window.scrollTo(0,0);
 }
@@ -990,6 +1001,91 @@ function viewIntro(){
   setActive(0);window.scrollTo(0,0);
 }
 
+/* ---------- Versets (Louis Segond 1910, domaine public) ---------- */
+var VERSES=[
+ {k:'m',r:'Psaume 121:1-2',t:'Je lève mes yeux vers les montagnes : d’où me viendra le secours ? Le secours me vient de l’Éternel, qui a fait les cieux et la terre.'},
+ {k:'m',r:'Josué 1:9',t:'Ne t’ai-je pas donné cet ordre : Fortifie-toi et prends courage ? Ne t’effraie point et ne t’épouvante point, car l’Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras.'},
+ {k:'m',r:'Philippiens 4:13',t:'Je puis tout par celui qui me fortifie.'},
+ {k:'m',r:'Lamentations 3:22-23',t:'Les bontés de l’Éternel ne sont pas épuisées, ses compassions ne sont pas à leur terme ; elles se renouvellent chaque matin. Oh ! que ta fidélité est grande !'},
+ {k:'m',r:'Psaume 118:24',t:'C’est ici la journée que l’Éternel a faite : qu’elle soit pour nous un sujet d’allégresse et de joie !'},
+ {k:'m',r:'Proverbes 3:5-6',t:'Confie-toi en l’Éternel de tout ton cœur, et ne t’appuie pas sur ta sagesse ; reconnais-le dans toutes tes voies, et il aplanira tes sentiers.'},
+ {k:'m',r:'Ésaïe 40:31',t:'Mais ceux qui se confient en l’Éternel renouvellent leur force. Ils prennent le vol comme les aigles ; ils courent, et ne se lassent point, ils marchent, et ne se fatiguent point.'},
+ {k:'m',r:'Ésaïe 41:10',t:'Ne crains rien, car je suis avec toi ; ne promène pas des regards inquiets, car je suis ton Dieu ; je te fortifie, je viens à ton secours, je te soutiens de ma droite triomphante.'},
+ {k:'m',r:'Psaume 143:8',t:'Fais-moi dès le matin entendre ta bonté, car je me confie en toi ! Fais-moi connaître le chemin où je dois marcher, car mon âme s’élève vers toi !'},
+ {k:'m',r:'Psaume 5:3',t:'Éternel ! le matin tu entends ma voix ; le matin je me tourne vers toi, et je regarde.'},
+ {k:'m',r:'Jérémie 29:11',t:'Car je connais les projets que j’ai formés sur vous, dit l’Éternel, projets de paix et non de malheur, afin de vous donner un avenir et de l’espérance.'},
+ {k:'m',r:'Matthieu 6:33',t:'Cherchez premièrement le royaume et la justice de Dieu ; et toutes ces choses vous seront données par-dessus.'},
+ {k:'m',r:'Matthieu 6:34',t:'Ne vous inquiétez donc pas du lendemain ; car le lendemain aura soin de lui-même. A chaque jour suffit sa peine.'},
+ {k:'m',r:'Colossiens 3:23',t:'Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes.'},
+ {k:'m',r:'2 Timothée 1:7',t:'Car ce n’est pas un esprit de timidité que Dieu nous a donné, mais un esprit de force, d’amour et de sagesse.'},
+ {k:'m',r:'Psaume 27:1',t:'L’Éternel est ma lumière et mon salut : de qui aurais-je crainte ? L’Éternel est le soutien de ma vie : de qui aurais-je peur ?'},
+ {k:'m',r:'Psaume 37:5',t:'Recommande ton sort à l’Éternel, mets en lui ta confiance, et il agira.'},
+ {k:'m',r:'Psaume 90:12',t:'Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse.'},
+ {k:'m',r:'Proverbes 16:3',t:'Recommande à l’Éternel tes œuvres, et tes projets réussiront.'},
+ {k:'m',r:'Deutéronome 31:8',t:'L’Éternel marchera lui-même devant toi, il sera lui-même avec toi, il ne te délaissera point, il ne t’abandonnera point ; ne crains point, et ne t’effraie point.'},
+ {k:'m',r:'1 Corinthiens 16:13-14',t:'Veillez, demeurez fermes dans la foi, soyez hommes, fortifiez-vous. Que tout ce que vous faites se fasse avec charité !'},
+ {k:'m',r:'Matthieu 7:7',t:'Demandez, et l’on vous donnera ; cherchez, et vous trouverez ; frappez, et l’on vous ouvrira.'},
+ {k:'m',r:'Galates 6:9',t:'Ne nous lassons pas de faire le bien ; car nous moissonnerons au temps convenable, si nous ne nous relâchons pas.'},
+ {k:'m',r:'Psaume 119:105',t:'Ta parole est une lampe à mes pieds, et une lumière sur mon sentier.'},
+ {k:'s',r:'Psaume 4:9',t:'Je me couche et je m’endors en paix, car toi seul, ô Éternel ! tu me donnes la sécurité dans ma demeure.'},
+ {k:'s',r:'Psaume 91:1',t:'Celui qui demeure sous l’abri du Très-Haut repose à l’ombre du Tout-Puissant.'},
+ {k:'s',r:'Psaume 127:2',t:'En vain vous levez-vous de bon matin, vous couchez-vous tard, et mangez-vous le pain de douleur ; il en donne autant à ses bien-aimés pendant leur sommeil.'},
+ {k:'s',r:'Matthieu 11:28',t:'Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.'},
+ {k:'s',r:'Jean 14:27',t:'Je vous laisse la paix, je vous donne ma paix. Je ne vous donne pas comme le monde donne. Que votre cœur ne se trouble point, et ne s’alarme point.'},
+ {k:'s',r:'Philippiens 4:6-7',t:'Ne vous inquiétez de rien ; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces. Et la paix de Dieu, qui surpasse toute intelligence, gardera vos cœurs et vos pensées en Jésus-Christ.'},
+ {k:'s',r:'1 Pierre 5:7',t:'Et déchargez-vous sur lui de tous vos soucis, car il prend soin de vous.'},
+ {k:'s',r:'Psaume 34:19',t:'L’Éternel est près de ceux qui ont le cœur brisé, et il sauve ceux qui ont l’esprit dans l’abattement.'},
+ {k:'s',r:'Psaume 30:6',t:'Car sa colère dure un instant, mais sa grâce toute la vie ; le soir arrivent les pleurs, et le matin l’allégresse.'},
+ {k:'s',r:'Psaume 63:7',t:'Quand je pense à toi sur ma couche, je médite sur toi pendant les veilles de la nuit.'},
+ {k:'s',r:'Psaume 92:2-3',t:'Il est beau de louer l’Éternel, et de célébrer ton nom, ô Très-Haut ! d’annoncer le matin ta bonté, et ta fidélité pendant les nuits.'},
+ {k:'s',r:'Psaume 121:3-4',t:'Il ne permettra point que ton pied chancelle ; celui qui te garde ne sommeillera point. Voici, il ne sommeille ni ne dort, celui qui garde Israël.'},
+ {k:'s',r:'Psaume 94:19',t:'Quand les pensées s’agitent en foule au dedans de moi, tes consolations réjouissent mon âme.'},
+ {k:'s',r:'Ésaïe 26:3',t:'À celui qui est ferme dans ses sentiments tu assures la paix, la paix, parce qu’il se confie en toi.'},
+ {k:'s',r:'2 Corinthiens 12:9',t:'Ma grâce te suffit, car ma puissance s’accomplit dans la faiblesse.'},
+ {k:'s',r:'Jean 16:33',t:'Je vous ai dit ces choses, afin que vous ayez la paix en moi. Vous aurez des tribulations dans le monde ; mais prenez courage, j’ai vaincu le monde.'},
+ {k:'s',r:'Nahum 1:7',t:'L’Éternel est bon, il est un refuge au jour de la détresse ; il connaît ceux qui se confient en lui.'},
+ {k:'s',r:'Psaume 56:4',t:'Quand j’ai peur, je me confie en toi.'},
+ {k:'s',r:'Psaume 73:26',t:'Ma chair et mon cœur peuvent se consumer : Dieu est le rocher de mon cœur et mon partage à toujours.'},
+ {k:'s',r:'Proverbes 18:10',t:'Le nom de l’Éternel est une tour forte ; le juste s’y réfugie, et se trouve en sûreté.'},
+ {k:'b',r:'Psaume 23:1',t:'L’Éternel est mon berger : je ne manquerai de rien.'},
+ {k:'b',r:'Psaume 46:2',t:'Dieu est pour nous un refuge et un appui, un secours qui ne manque jamais dans les détresses.'},
+ {k:'b',r:'Psaume 103:2',t:'Mon âme, bénis l’Éternel, et n’oublie aucun de ses bienfaits !'},
+ {k:'b',r:'Psaume 107:1',t:'Louez l’Éternel, car il est bon, car sa miséricorde dure à toujours !'},
+ {k:'b',r:'1 Thessaloniciens 5:18',t:'Rendez grâces en toutes choses, car c’est à votre égard la volonté de Dieu en Jésus-Christ.'},
+ {k:'b',r:'Romains 8:28',t:'Nous savons, du reste, que toutes choses concourent au bien de ceux qui aiment Dieu, de ceux qui sont appelés selon son dessein.'},
+ {k:'b',r:'Romains 12:12',t:'Soyez joyeux en espérance, patients dans l’affliction, persévérants dans la prière.'},
+ {k:'b',r:'Romains 15:13',t:'Que le Dieu de l’espérance vous remplisse de toute joie et de toute paix dans la foi, pour que vous abondiez en espérance, par la puissance du Saint-Esprit !'},
+ {k:'b',r:'Proverbes 17:22',t:'Un cœur joyeux est un bon remède, mais un esprit abattu dessèche les os.'},
+ {k:'b',r:'Jacques 1:19',t:'Sachez-le, mes frères bien-aimés. Que chacun soit prompt à écouter, lent à parler, lent à se mettre en colère.'},
+ {k:'b',r:'Proverbes 15:1',t:'Une réponse douce calme la fureur, mais une parole dure excite la colère.'},
+ {k:'b',r:'Éphésiens 4:26',t:'Si vous vous mettez en colère, ne péchez point ; que le soleil ne se couche pas sur votre colère.'}
+];
+var MOODV={
+ joyeux:['Psaume 118:24','Proverbes 17:22','Psaume 103:2','Romains 15:13'],
+ serein:['Psaume 23:1','Psaume 4:9','Ésaïe 26:3','Jean 14:27'],
+ motive:['Josué 1:9','Philippiens 4:13','Colossiens 3:23','Galates 6:9','Proverbes 16:3'],
+ reconnaissant:['Psaume 107:1','1 Thessaloniciens 5:18','Psaume 103:2','Psaume 92:2-3'],
+ fatigue:['Matthieu 11:28','Ésaïe 40:31','Psaume 127:2','2 Corinthiens 12:9'],
+ triste:['Psaume 34:19','Matthieu 11:28','Psaume 30:6','Psaume 94:19','Psaume 56:4'],
+ stresse:['Philippiens 4:6-7','1 Pierre 5:7','Matthieu 6:34','Jean 14:27','Ésaïe 26:3'],
+ colere:['Jacques 1:19','Proverbes 15:1','Éphésiens 4:26','Psaume 4:9']
+};
+function verseByRef(r){return VERSES.filter(function(v){return v.r===r})[0]||null}
+function verseOfDay(moment){
+  var d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+  var pool=VERSES.filter(function(v){return v.k===moment||v.k==='b'});
+  return pool[n%pool.length];
+}
+function verseFor(mood,id){
+  var l=MOODV[mood];if(!l)return verseOfDay('soir');
+  var h=0,i;for(i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%9973;
+  return verseByRef(l[h%l.length]);
+}
+function verseHTML(){
+  var v=verseOfDay(nowMoment());
+  return '<aside class="postit" aria-label="Verset du jour"><div class="vh"><span class="vk">Verset du '+nowMoment()+'</span><button type="button" class="vcp" id="vcp" aria-label="Copier le verset">'+icon('copy',20)+'</button></div><p class="vt">'+esc(v.t)+'</p><p class="vr">'+esc(v.r)+' · LSG</p></aside>';
+}
+
 /* ---------- Logo ---------- */
 function logoSVG(sz,p){
   p=p||'lg';
@@ -1110,6 +1206,7 @@ function letterHTML(e){
    +'<div class="lbody"><div><div class="lin">'
    +(n.compris?'<p class="lk">Ce que j’ai compris</p><p class="lt">'+esc(n.compris)+'</p>':'')
    +(n.conseils&&n.conseils.length?'<p class="lk">Mes conseils</p><ul class="ls">'+n.conseils.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ul>':'')
+   +(n.vr&&verseByRef(n.vr)?'<p class="lk">Un verset pour toi</p><p class="lt vv">'+esc(verseByRef(n.vr).t)+'</p><p class="vr" style="margin-top:6px">'+esc(n.vr)+' · LSG</p>':'')
    +(n.suite?'<p class="lk">'+(e.moment==='matin'?'Pour ta journée':'Pour demain')+'</p><p class="lt">'+esc(n.suite)+'</p>':'')
    +'</div></div></div></section>';
 }
@@ -1176,7 +1273,7 @@ function sendMsg(){
 }
 function makeNote(){
   var E=cur;if(busy||!getKey())return;busy=true;chatErr=null;lastAct=makeNote;renderMsgs();updComposer();
-  callGemini(sysPrompt(E),history(E,[{r:'user',t:bilanAsk(E)}]),true).then(function(t){var n=parseNote(t);n.at=Date.now();E.note=n;letterOpen=true;persistDb();chatDone(E)},function(er){chatErr=er;chatDone(E)});
+  callGemini(sysPrompt(E),history(E,[{r:'user',t:bilanAsk(E)}]),true).then(function(t){var n=parseNote(t);n.at=Date.now();var vv=verseFor(E.mood,E.id);if(vv)n.vr=vv.r;E.note=n;letterOpen=true;persistDb();chatDone(E)},function(er){chatErr=er;chatDone(E)});
 }
 function netChange(){if($('#msgs')){renderMsgs();updComposer()}}
 window.addEventListener('online',netChange);window.addEventListener('offline',netChange);
