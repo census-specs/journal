@@ -138,7 +138,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mc span.sub{display:block;font-size:14px;opacity:.9}
 .chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.3)}
 .mc.soir .chip{background:rgba(255,255,255,.16)}
-.rec{display:grid;gap:4px;margin-top:6px}
+.rec{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:6px}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:8px 0;color:var(--ink);border-bottom:1px solid var(--line)}
 .row .dot{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--m);color:var(--mon)}
 .row .tx{min-width:0}
@@ -600,7 +600,7 @@ function viewHome(){
   bindNav();
   var vc=$('#vcp');if(vc)vc.onclick=function(){var v=verseOfDay(nowMoment()),tx='« '+v.t+' » — '+v.r+' (LSG)';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(function(){toast('Verset copié.')},function(){toast('Copie impossible ici.')});else toast('Copie impossible ici.')};
   var gb=$('#gear');if(gb)gb.onclick=function(){setBack=null;viewSettings()};
-  window.scrollTo(0,0);
+  resetScroll();
 }
 
 /* ---------- Page d'écriture / lecture ---------- */
@@ -650,7 +650,7 @@ function viewPage(){
   renderBar();
   if(readOnly){var cc=$('#ccard');if(cc)cc.onclick=function(){viewChat(cur.id)};bindLetter();initDeco()}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){$$('textarea.hand').forEach(autosize)});
-  window.scrollTo(0,0);
+  resetScroll();
 }
 function applyTheme(){
   var s=$('#screen'),t=MOODS[cur.mood]||NEUTRAL;
@@ -906,7 +906,7 @@ function viewLib(){
     if(r){from='lib';openRead(r.dataset.read)}
     else if(f){var e=db.entries[f.dataset.fav];e.fav=!e.fav;e.mt=Date.now();persistDb();renderLib()}
   };
-  renderLib();bindNav();window.scrollTo(0,0);
+  renderLib();bindNav();resetScroll();
 }
 function renderLib(){
   var q=normc(libQ.trim()),L=$('#libList');if(!L)return;
@@ -1019,7 +1019,7 @@ function viewIntro(){
   skip.onclick=finishIntro;
   dots.forEach(function(d){d.onclick=function(){to(+d.dataset.go)}});
   track.onkeydown=function(e){if(e.key==='ArrowRight'&&idx<T.length-1)to(idx+1);if(e.key==='ArrowLeft'&&idx>0)to(idx-1)};
-  setActive(0);window.scrollTo(0,0);
+  setActive(0);resetScroll();
 }
 
 /* ---------- Versets (Louis Segond 1910, domaine public) ---------- */
@@ -1114,6 +1114,11 @@ function pinBars(){
     var f=function(){sp.style.height=b.offsetHeight+'px'};f();
     if(window.ResizeObserver)new ResizeObserver(f).observe(b);
   });
+}
+function resetScroll(){
+  document.documentElement.style.setProperty('--kb','0px');
+  window.scrollTo(0,0);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){window.scrollTo(0,0)})})
 }
 function vvFix(){
   var v=window.visualViewport;if(!v)return;
@@ -1287,7 +1292,7 @@ function viewChat(id){
   $('#back').onclick=function(){openRead(id)};
   renderComposer();renderMsgs();
   if(!e.chat.length&&getKey())turn();
-  window.scrollTo(0,0);
+  resetScroll();
 }
 function renderComposer(){
   var c=$('#comp');
@@ -1518,7 +1523,7 @@ function viewAuth(mode,o){
   var rs=$('#resend');if(rs)rs.onclick=resendMail;
   var fm=$('#af');if(fm)fm.onsubmit=function(ev){ev.preventDefault();({signup:doSignup,signin:doSignin,locked:doUnlock,forgot:doForgot,reset:doReset})[A.mode]()};
   var first1=$('#af input');if(first1&&mode!=='locked'&&window.matchMedia('(pointer:fine)').matches)first1.focus();
-  window.scrollTo(0,0);
+  resetScroll();
 }
 function confirm2(){return true}
 function val(id){var e=$('#'+id);return e?(e.value||'').trim():''}
@@ -1688,7 +1693,7 @@ function viewSettings(){
   $('#bkopen').onclick=function(){var b=$('#rest');b.hidden=!b.hidden;if(!b.hidden)$('#bkt').focus()};
   $('#bkf').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('#bkt').value=String(r.result||'')};r.readAsText(f)};
   $('#dorest').onclick=function(){var v=$('#bkt').value.trim();if(!v)return toast('Colle d’abord ta sauvegarde.');restoreFrom(v)};
-  window.scrollTo(0,0);
+  resetScroll();
 }
 
 
