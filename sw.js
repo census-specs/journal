@@ -1,5 +1,5 @@
-/* Service worker de Journal : fonctionne hors ligne. Version générée : 2971662a15 */
-const CACHE='journal-2971662a15';
+/* Service worker de Journal : fonctionne hors ligne. Version générée : 4138ef561f */
+const CACHE='journal-4138ef561f';
 const FILES=["./", "index.html", "manifest.webmanifest", "favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "fonts/fonts.css", "fonts/bricolage.woff2", "fonts/caveat.woff2", "fonts/dm-sans.woff2", "fonts/homemade-apple.woff2", "fonts/kalam-300.woff2", "fonts/kalam-400.woff2"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('journal-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
